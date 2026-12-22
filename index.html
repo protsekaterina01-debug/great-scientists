@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ВЕЛИКИЕ УЧЕНЫЕ — Энциклопедия, Машина времени и Лаборатория</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+  #periodicGrid {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(56px, 1fr));
+    grid-template-rows: repeat(10, 70px);
+    gap: 4px;
+    min-width: 1100px;
+  }
+  .pt-tile {
+    border-radius: 7px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #0f172a;
+    font-family: inherit;
+    text-align: left;
+    background: #cbd5e1;
+  }
+  .pt-tile:hover {
+    transform: scale(1.1);
+    z-index: 20;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+  }
+  .pt-tile.dimmed { opacity: 0.18; }
+  .pt-tile-top {
+    display: flex; justify-content: space-between;
+    font-size: 0.62rem; font-weight: 700; opacity: 0.85;
+  }
+  .pt-tile-sym {
+    font-size: 1.1rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em;
+  }
+  .pt-tile-name {
+    font-size: 0.58rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pt-tile-disc {
+    font-size: 0.5rem; opacity: 0.82;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pt-series-label {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600;
+    border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 7px;
+    text-align: center; padding: 4px;
+    color: #94a3b8;
+    line-height: 1.2;
+  }
+  .pt-tile.pt-cat-nonmetal  { background: #7dd3fc; }
+  .pt-tile.pt-cat-noble     { background: #c4b5fd; }
+  .pt-tile.pt-cat-alkali    { background: #fca5a5; }
+  .pt-tile.pt-cat-alkaline  { background: #fdba74; }
+  .pt-tile.pt-cat-metalloid { background: #5eead4; }
+  .pt-tile.pt-cat-halogen   { background: #fde047; }
+  .pt-tile.pt-cat-post      { background: #93c5fd; }
+  .pt-tile.pt-cat-transition{ background: #fcd34d; }
+  .pt-tile.pt-cat-lanthanide{ background: #f9a8d4; }
+  .pt-tile.pt-cat-actinide  { background: #d8b4fe; }
+  .pt-tile.pt-cat-unknown   { background: #cbd5e1; }
+  .pt-legend-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; padding: 4px 10px; border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer; color: #cbd5e1;
+    font-family: inherit;
+  }
+  .pt-legend-item.active { outline: 2px solid #fff; }
+  .pt-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+</style>
+<script src="./details.js" defer></script>
+<script src="./script.js" defer></script>
+<script src="./periodic.js" defer></script>
+<script src="./lab.js" defer></script>
+<script src="./animations.js" defer></script>
+<script src="./cursor-glow.js" defer></script>
+</head>
+<body>
+  <!-- Top Navigation Menu -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" data-action="home" class="flex items-center shrink-0" style="gap:22px;">
+        <span style="display:inline-flex;width:72px;height:72px;min-width:72px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);align-items:center;justify-content:center;flex-shrink:0;">
+          <img src="./images/logo.png" alt="Логотип" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'" />
+        </span>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-tight text-lg sm:text-xl">ВЕЛИКИЕ УЧЕНЫЕ</div>
+          <div class="text-sm opacity-70 hidden sm:block">Энциклопедия науки</div>
+        </div>
+      </a>
+
+      <!-- Main Navigation Links -->
+      <nav aria-label="Основная навигация" class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-semibold">
+        <a href="./scientists.html" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">Учёные</a>
+        <a href="#directions" data-action="section" data-value="directions" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
+          Направления
+        </a>
+        <a href="#discoveries" data-action="section" data-value="discoveries" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
+          Открытия
+        </a>
+        <a href="#quiz" data-action="section" data-value="quiz" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
+          Викторина
+        </a>
+        <a href="#about" data-action="section" data-value="about" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
+          О проекте
+        </a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openPeriodicBtn"
+          type="button"
+          data-action="periodic"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
+        >
+          <span>⚛</span><span>Таблица Менделеева</span>
+        </button>
+        <button
+          id="openLabBtn"
+          type="button"
+          data-action="laboratory"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 text-white shadow-md hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
+        >
+          <span>⚛</span>
+          <span>Лаборатория · 21 опыт</span>
+        </button>
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Переключить светлую или тёмную тему"
+          data-action="theme"
+          class="w-10 h-10 rounded-xl border border-slate-300/60 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 flex items-center justify-center text-base hover:scale-105 active:scale-95 transition"
+          title="Сменить тему"
+        >
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden border-t border-slate-200/60 dark:border-slate-800 px-3 py-2 flex items-center justify-around text-xs font-semibold overflow-x-auto gap-1">
+      <a href="./scientists.html" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Учёные</a>
+      <a href="#directions" data-action="section" data-value="directions" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Направления</a>
+      <a href="#discoveries" data-action="section" data-value="discoveries" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Открытия</a>
+      <a href="#quiz" data-action="section" data-value="quiz" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Викторина</a>
+      <a href="#about" data-action="section" data-value="about" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">О проекте</a>
+      <button type="button" data-action="periodic" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Таблица</button>
+    </div>
+  </header>
+
+  <!-- Main Encyclopedia View -->
+  <div id="encyclopediaView">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20 px-4 sm:px-6 lg:px-8">
+      <canvas id="heroCanvas" class="hero-canvas"></canvas>
+      <div class="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-sky-400 border border-blue-500/20">
+            <span>✦</span>
+            <span>Интерактивная научная энциклопедия</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+            Великие учёные, изменившие
+            <span class="bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-600 bg-clip-text text-transparent">
+              наш мир
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+            Биографии исследователей, хронология великих открытий на Машине времени, проверка знаний в викторине и наглядная научная лаборатория с 21 интерактивным стендом.
+          </p>
+
+          <!-- Quick Hero Search -->
+          <div class="max-w-xl">
+            <input
+              id="heroSearchInput"
+              type="search"
+              placeholder="Быстрый поиск по учёным и открытиям (например: Эйнштейн, ДНК, оптика)..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 focus:border-blue-500 outline-none text-sm font-medium shadow-md"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="./scientists.html" class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25 transition">
+              Открыть каталог учёных
+            </a>
+            <button
+              type="button"
+              data-action="laboratory"
+              class="px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-cyan-400 transition"
+            >
+              ⚛ Запустить лабораторию · 21 опыт
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Stats Summary -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="surface-card rounded-3xl p-5">
+            <div id="heroScientistsCount" data-target="130" class="text-3xl sm:text-4xl font-black text-blue-600 dark:text-sky-400">130</div>
+            <div class="text-sm font-semibold mt-1">Учёных в базе</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">От античности до современности</div>
+          </div>
+          <div class="surface-card rounded-3xl p-5">
+            <div data-target="100" class="text-3xl sm:text-4xl font-black text-violet-600 dark:text-violet-400">100</div>
+            <div class="text-sm font-semibold mt-1">Вех в Машине времени</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Интерактивная лента эпох</div>
+          </div>
+          <div class="surface-card rounded-3xl p-5">
+            <div data-target="21" class="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400">21</div>
+            <div class="text-sm font-semibold mt-1">Опыт в лаборатории</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">SVG/Canvas симуляции и миссии</div>
+          </div>
+          <div class="surface-card rounded-3xl p-5">
+            <div id="heroFavoritesCount" class="text-3xl sm:text-4xl font-black text-amber-500">0</div>
+            <div class="text-sm font-semibold mt-1">В избранном</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Сохраняйте любимых авторов</div>
+          </div>
+        </div>
+      </div>
+       <!-- Scientist of the Day -->
+    <style>
+      #scientistOfDay {
+        max-width: 80rem;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+      @media (min-width: 640px) {
+        #scientistOfDay { padding: 2.5rem 1.5rem; }
+      }
+      .sotd-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        text-align: center;
+      }
+      @media (min-width: 768px) {
+        .sotd-card {
+          flex-direction: row;
+          align-items: center;
+          text-align: left;
+          padding: 2rem;
+          gap: 2rem;
+        }
+      }
+      .sotd-photo-wrap {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+      }
+      .sotd-photo {
+        width: 160px;
+        height: 160px;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background: linear-gradient(135deg, #3b82f6, #7c3aed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 2.75rem;
+        font-weight: 900;
+        box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
+      }
+      @media (min-width: 640px) {
+        .sotd-photo { width: 184px; height: 184px; }
+      }
+      .sotd-info {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+      }
+      .sotd-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        margin-bottom: 0.75rem;
+      }
+      .dark .sotd-badge {
+        color: #fbbf24;
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.35);
+      }
+      .sotd-name {
+        margin: 0 0 0.35rem;
+        font-size: 1.75rem;
+        line-height: 1.15;
+        font-weight: 900;
+      }
+      @media (min-width: 640px) {
+        .sotd-name { font-size: 2.25rem; }
+      }
+      .sotd-meta {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 0.6rem;
+      }
+      .dark .sotd-meta { color: #94a3b8; }
+      .sotd-short {
+        margin: 0 0 0.9rem;
+        font-size: 0.98rem;
+        line-height: 1.65;
+        color: #334155;
+      }
+      .dark .sotd-short { color: #cbd5e1; }
+      .sotd-quote {
+        margin: 0 0 0.9rem;
+        padding-left: 1rem;
+        border-left: 4px solid #f59e0b;
+        font-style: italic;
+        font-size: 0.92rem;
+        color: #475569;
+      }
+      .dark .sotd-quote { color: #cbd5e1; }
+      .sotd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-top: 0.75rem;
+      }
+      @media (max-width: 767px) {
+        .sotd-actions { justify-content: center; }
+      }
+      .sotd-btn-primary,
+      .sotd-btn-secondary {
+        padding: 0.7rem 1.25rem;
+        border-radius: 1rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s ease;
+        border: 1px solid transparent;
+      }
+      .sotd-btn-primary {
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      }
+      .sotd-btn-primary:hover { background: #1d4ed8; }
+      .sotd-btn-secondary {
+        background: rgba(255,255,255,0.8);
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      .dark .sotd-btn-secondary {
+        background: rgba(30, 41, 59, 0.8);
+        color: #f1f5f9;
+        border-color: #334155;
+      }
+      .sotd-btn-secondary:hover { border-color: #f59e0b; }
+      .sotd-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+
+    <section id="scientistOfDay">
+      <div class="surface-card sotd-card">
+        <div class="sotd-photo-wrap">
+          <div id="sotdPhoto" class="sotd-photo"></div>
+        </div>
+        <div class="sotd-info">
+          <div class="sotd-badge">
+            <span>📅</span>
+            <span>Учёный дня</span>
+          </div>
+          <h2 id="sotdName" class="sotd-name">Загрузка...</h2>
+          <div id="sotdMeta" class="sotd-meta"></div>
+          <p id="sotdShort" class="sotd-short"></p>
+          <blockquote id="sotdQuote" class="sotd-quote" style="display:none;"></blockquote>
+          <div class="sotd-actions">
+            <button id="sotdReadBtn" type="button" class="sotd-btn-primary">
+              Читать биографию →
+            </button>
+            <button id="sotdRandomBtn" type="button" class="sotd-btn-secondary">
+              🎲 Другой учёный
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Scientists Section (главная витрина: 6 карточек + кнопка на каталог) -->
+    <section id="featured" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">Каталог исследователей</span>
+          <h2 class="text-2xl sm:text-4xl font-black mt-1">Галерея учёных</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+            Несколько карточек для знакомства. Полный каталог из 130 исследователей — на отдельной странице.
+          </p>
+        </div>
+      </div>
+
+      <div id="featuredScientistsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div class="mt-10 flex flex-col items-center justify-center text-center">
+        <a href="./scientists.html" class="px-8 py-4 rounded-2xl font-extrabold text-base bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-xl shadow-blue-600/25 hover:scale-[1.02] active:scale-95 transition">
+          Перейти к каталогу →
+        </a>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5">
+          Откроется отдельная страница со всеми 130 биографиями
+        </p>
+      </div>
+    </section>
+
+    <!-- Directions Section (#directions) -->
+    <section id="directions" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400">Области знания</span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-1">Ключевые направления науки</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+          Выберите направление, чтобы отфильтровать каталог учёных.
+        </p>
+      </div>
+
+      <div id="directionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Discoveries & Time Machine Section (#discoveries) -->
+    <section id="discoveries" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="tm-shell rounded-[2rem] p-5 sm:p-8 lg:p-10 shadow-2xl">
+        <canvas id="tmCanvas" class="tm-canvas"></canvas>
+
+        <div class="tm-content space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-sky-400/15 text-sky-300 border border-sky-400/30">
+                <span>⏳</span>
+                <span>Хронопортал науки</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight">
+                Машина времени: 100 великих открытий
+              </h2>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Перемещайтесь по шкале времени, запускайте автопилот, переключайте эпохи и открывайте подробности ключевых вех мировой науки.
+              </p>
+            </div>
+
+            <div class="bg-slate-950/70 border border-sky-400/30 rounded-2xl px-6 py-4 text-center lg:text-right shrink-0">
+              <div class="text-[11px] uppercase tracking-widest text-sky-300/80 font-bold">Текущий год ленты</div>
+              <div id="tmBigYear" class="text-3xl sm:text-5xl font-black tracking-tight text-white mt-0.5">1543</div>
+              <div id="tmCurrentTitle" class="text-xs sm:text-sm text-violet-300 font-semibold mt-1 max-w-[260px] truncate">
+                Гелиоцентрическая система мира
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2" id="tmCategoryFilters"></div>
+            <div class="flex flex-wrap items-center gap-2" id="tmEpochButtons">
+              <span class="text-xs font-bold text-slate-400 mr-1">Эпохи:</span>
+              <button type="button" data-action="epoch" data-value="ancient" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-sky-500/30 border border-white/10 transition">
+                До XVI в.
+              </button>
+              <button type="button" data-action="epoch" data-value="16-18" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-sky-500/30 border border-white/10 transition">
+                XVI–XVIII вв.
+              </button>
+              <button type="button" data-action="epoch" data-value="19" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-sky-500/30 border border-white/10 transition">
+                XIX век
+              </button>
+              <button type="button" data-action="epoch" data-value="20-21" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-sky-500/30 border border-white/10 transition">
+                XX–XXI вв.
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="tmPrevBtn" type="button" data-action="discoveryStep" data-value="-1" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 transition" title="Назад">
+                ◀ Назад
+              </button>
+              <button id="tmPlayBtn" type="button" data-action="autoplay" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 shadow-lg hover:brightness-110 transition">
+                ▶ Автоход
+              </button>
+              <button id="tmNextBtn" type="button" data-action="discoveryStep" data-value="1" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 transition" title="Вперёд">
+                Вперёд ▶
+              </button>
+            </div>
+
+            <div class="w-full flex items-center gap-3">
+              <span id="tmRangeMin" class="text-xs font-mono text-slate-400 shrink-0">-530</span>
+              <input id="tmSlider" type="range" min="0" max="99" value="0" aria-label="Шкала 100 великих открытий" class="tm-slider w-full" />
+              <span id="tmRangeMax" class="text-xs font-mono text-slate-400 shrink-0">2024</span>
+            </div>
+          </div>
+
+          <div id="tmTrackWrap" class="tm-track-wrap rounded-2xl bg-slate-950/45 border border-white/10">
+            <div id="tmTrack" class="tm-track">
+              <div class="tm-axis"></div>
+            </div>
+          </div>
+
+          <div id="tmDetailCard" class="bg-slate-950/75 border border-sky-400/25 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs font-bold text-sky-300">
+                <span id="tmDetailYear">1543</span>
+                <span>•</span>
+                <span id="tmDetailCategory">Астрономия</span>
+                <span>•</span>
+                <span id="tmDetailScientist">Николай Коперник</span>
+              </div>
+              <h3 id="tmDetailTitle" class="text-lg sm:text-xl font-extrabold text-white mt-1">
+                Гелиоцентрическая система мира
+              </h3>
+              <p id="tmDetailDesc" class="text-sm text-slate-300 mt-1">
+                Обоснование вращения Земли и планет вокруг Солнца в трактате «О вращении небесных сфер».
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Section (#quiz) -->
+    <section id="quiz" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <div class="surface-card rounded-3xl p-6 sm:p-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Проверка эрудиции</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">Научная викторина</h2>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">
+            Вопрос <span id="quizIndexText">1</span> из <span id="quizTotalText">8</span> • Счёт: <span id="quizScoreText">0</span>
+          </div>
+        </div>
+
+        <div id="quizQuestionBox" class="space-y-5">
+          <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold leading-snug"></h3>
+          <div id="quizOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm font-medium"></div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" data-action="restartQuiz" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Начать заново
+            </button>
+            <button id="quizNextBtn" type="button" data-action="nextQuizQuestion" class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition">
+              Следующий вопрос →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- About Section (#about) -->
+    <style>
+      #about {
+        max-width: 96rem;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+      }
+      @media (min-width: 640px) {
+        #about { padding: 4rem 1.5rem; }
+      }
+      #about .about-card {
+        padding: 1.75rem;
+      }
+      @media (min-width: 768px) {
+        #about .about-card { padding: 2.5rem 3rem; }
+      }
+      #about .about-lead {
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #475569;
+        max-width: 70ch;
+        margin: 1rem 0 1.75rem;
+      }
+      .dark #about .about-lead { color: #cbd5e1; }
+      #about .about-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-bottom: 1.75rem;
+      }
+      @media (min-width: 768px) {
+        #about .about-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+      }
+      #about .about-feature {
+        padding: 1.25rem;
+        border-radius: 1rem;
+        background: rgba(56, 189, 248, 0.06);
+        border: 1px solid rgba(56, 189, 248, 0.18);
+      }
+      .dark #about .about-feature {
+        background: rgba(56, 189, 248, 0.07);
+        border-color: rgba(56, 189, 248, 0.22);
+      }
+      #about .about-feature-title {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #0ea5e9;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      #about .about-feature-text {
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #475569;
+      }
+      .dark #about .about-feature-text { color: #cbd5e1; }
+      #about .about-audience {
+        padding: 1.25rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(56, 189, 248, 0.08));
+        border-left: 4px solid #8b5cf6;
+        margin-bottom: 1.75rem;
+      }
+      #about .about-audience-title {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #7c3aed;
+        margin-bottom: 0.35rem;
+      }
+      .dark #about .about-audience-title { color: #a78bfa; }
+      #about .about-audience-text {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: #475569;
+      }
+      .dark #about .about-audience-text { color: #cbd5e1; }
+      #about .about-cta-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      @media (max-width: 640px) {
+        #about .about-cta-wrap button { width: 100%; }
+      }
+    </style>
+
+    <section id="about">
+      <div class="surface-card rounded-3xl about-card">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">О проекте</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1">Энциклопедия «ВЕЛИКИЕ УЧЕНЫЕ»</h2>
+
+        <p class="about-lead">
+          «ВЕЛИКИЕ УЧЕНЫЕ» — это интерактивная научная энциклопедия, созданная, чтобы сделать историю науки живой и увлекательной. Здесь собраны биографии 130 исследователей от античности до наших дней, хронология 100 великих открытий, проверочная викторина и визуальная лаборатория — всё в одном месте и в удобном формате.
+        </p>
+
+        <div class="about-grid">
+          <div class="about-feature">
+            <div class="about-feature-title"><span>👤</span> Каталог из 130 биографий</div>
+            <div class="about-feature-text">
+              Подробные карточки с годами жизни, областью науки, главными открытиями, наградами, интересными фактами и цитатами. Можно искать, фильтровать по направлениям, добавлять в избранное.
+            </div>
+          </div>
+
+          <div class="about-feature">
+            <div class="about-feature-title"><span>⏳</span> Машина времени открытий</div>
+            <div class="about-feature-text">
+              Интерактивная лента из 100 ключевых вех мировой науки: от теоремы Пифагора до открытия бозона Хиггса. Автопрокрутка, эпохи, фильтры по областям.
+            </div>
+          </div>
+
+          <div class="about-feature">
+            <div class="about-feature-title"><span>⚛</span> Лаборатория · 21 опыт</div>
+            <div class="about-feature-text">
+              Практикум по математике, физике, химии, биологии, географии и информатике. Каждый стенд — интерактивная симуляция с расчётами, миссией и журналом наблюдений.
+            </div>
+          </div>
+
+          <div class="about-feature">
+            <div class="about-feature-title"><span>⚗</span> Таблица Менделеева</div>
+            <div class="about-feature-text">
+              Все 118 химических элементов с атомными массами, категориями и историей открытия. Поиск по названию, символу, учёному или году, фильтр по эпохам.
+            </div>
+          </div>
+
+          <div class="about-feature">
+            <div class="about-feature-title"><span>🎯</span> Научная викторина</div>
+            <div class="about-feature-text">
+              Вопросы по физике, химии, биологии, астрономии и информатике с мгновенной проверкой и пояснениями. Отличный способ проверить свою эрудицию.
+            </div>
+          </div>
+
+          <div class="about-feature">
+            <div class="about-feature-title"><span>📅</span> Учёный дня</div>
+            <div class="about-feature-text">
+              Каждый день на главной появляется случайный исследователь. Можно переключить на другого — и открыть для себя кого-то нового.
+            </div>
+          </div>
+        </div>
+
+        <div class="about-audience">
+          <div class="about-audience-title">Для кого этот проект</div>
+          <div class="about-audience-text">
+            Для школьников и студентов — как дополнительный материал к урокам и помощь в подготовке докладов. Для учителей — как готовый интерактивный инструмент для класса. И для всех, кому интересно, как именно наука меняла мир: от Архимеда до Эйнштейна, от открытия ДНК до мРНК-вакцин.
+          </div>
+        </div>
+
+        <div class="about-cta-wrap">
+          <button type="button" data-action="laboratory" class="px-6 py-4 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-lg hover:brightness-110 transition">
+            ⚛ Открыть лабораторию · 21 опыт
+          </button>
+          <a href="./scientists.html" class="px-6 py-4 rounded-2xl font-extrabold text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 transition inline-flex items-center justify-center">
+            Перейти к каталогу учёных →
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Laboratory View (#labView) -->
+  <section id="labView" class="hidden py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div class="surface-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">
+          <span>⚛</span>
+          <span>Интерактивный практикум · 21 опыт</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Научная лаборатория</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+          Выберите опыт, изменяйте параметры на пульте и сразу наблюдайте, как меняется схема, расчёт и результат. Выполните миссию и сохраните измерения в журнале наблюдений.
+        </p>
+      </div>
+      <button type="button" data-action="leaveLab" class="px-5 py-3 rounded-2xl text-sm font-extrabold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 transition self-start lg:self-center shrink-0">
+        ← Вернуться в энциклопедию
+      </button>
+    </div>
+
+    <div class="surface-card rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5">
+      <div class="md:col-span-5">
+        <input id="labSearchInput" type="search" placeholder="Поиск опыта (например: площадь, дробь, Ома, линза, pH, ДНК, двоичный)..." class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-cyan-500 outline-none text-sm font-medium" />
+      </div>
+      <div class="md:col-span-3">
+        <select id="labGradeFilter" aria-label="Фильтр по уровню сложности и классам" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-cyan-500 outline-none text-sm font-semibold cursor-pointer">
+          <option value="all">Все классы (5–11)</option>
+          <option value="5–6">5–6 классы</option>
+          <option value="7–9">7–9 классы</option>
+          <option value="9–11">9–11 классы</option>
+        </select>
+      </div>
+      <div class="md:col-span-4">
+        <select id="labSubjectFilter" aria-label="Фильтр по предмету" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-cyan-500 outline-none text-sm font-semibold cursor-pointer">
+          <option value="all">Все предметы</option>
+          <option value="Математика">Математика</option>
+          <option value="Физика">Физика</option>
+          <option value="Биология">Биология</option>
+          <option value="Химия">Химия</option>
+          <option value="Астрономия и география">Астрономия и география</option>
+          <option value="Информатика">Информатика</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="labCatalogCounter" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 px-1"></div>
+    <div id="labExperimentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Periodic Table View (заглушка) -->
+  <section id="periodicView" class="hidden py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-[1500px] mx-auto space-y-5">
+    <div class="pt-shell">
+      <div class="pt-head">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-cyan-400/10 text-cyan-300 border border-cyan-400/20 px-3 py-1 text-xs font-extrabold mb-3">⚗ ИНТЕРАКТИВНЫЙ СПРАВОЧНИК · 118 ЭЛЕМЕНТОВ</div>
+          <h2 class="pt-title">Периодическая <span>таблица Менделеева</span></h2>
+          <p class="pt-sub">Нажмите на любой химический элемент, чтобы узнать его атомный номер, относительную атомную массу, латинское название, категорию, год открытия и историю первооткрывателя.</p>
+        </div>
+        <div class="flex flex-col sm:items-end gap-3">
+          <button type="button" data-action="leaveTable" class="px-4 py-2.5 rounded-xl text-sm font-extrabold border border-slate-600 bg-slate-800 text-slate-100 hover:border-cyan-400 transition">← Вернуться в энциклопедию</button>
+          <div class="pt-controls">
+            <input id="periodicSearch" class="pt-search" type="search" placeholder="Поиск: элемент, символ, учёный, год…" aria-label="Поиск химического элемента">
+          </div>
+          <div id="periodicEras" class="flex flex-wrap gap-1.5 sm:justify-end">
+            <button class="pt-filter active" data-era="all">Все эпохи</button><button class="pt-filter" data-era="ancient">Древность</button><button class="pt-filter" data-era="18">XVIII век</button><button class="pt-filter" data-era="19">XIX век</button><button class="pt-filter" data-era="20">XX–XXI вв.</button>
+          </div>
+        </div>
+      </div>
+      <div id="periodicLegend" class="pt-legend"></div>
+      <div class="pt-scroll"><div id="periodicGrid" class="pt-grid" aria-label="Периодическая таблица химических элементов"></div></div>
+      <div id="periodicCount" class="pt-count">118 химических элементов · выберите элемент для подробной информации</div>
+      <p class="text-xs text-slate-500 mt-3">Подсказка: используйте поиск по названию, символу, учёному или году открытия. Цвета обозначают химические семейства.</p>
+    </div>
+    <div id="periodicModal" class="pt-modal-backdrop" role="dialog" aria-modal="true" aria-label="Информация о химическом элементе">
+      <div class="pt-modal">
+        <button type="button" class="pt-close" id="periodicClose" aria-label="Закрыть">×</button>
+        <div class="pt-modal-head">
+          <div id="periodicBigTile" class="pt-big-tile"><div class="n" id="periodicNum"></div><div class="s" id="periodicSym"></div><div class="m" id="periodicMass"></div></div>
+          <div><h3 class="pt-modal-title" id="periodicName"></h3><div class="pt-latin" id="periodicLatin"></div><span class="pt-badge" id="periodicCategory"></span></div>
+        </div>
+        <div class="pt-story-card">
+          <div class="pt-story-label">Первооткрыватель и история открытия</div>
+          <div class="pt-story-name" id="periodicDiscoverer"></div>
+          <div class="pt-meta"><span id="periodicYear"></span><span id="periodicCountry"></span></div>
+          <p class="pt-story" id="periodicStory"></p>
+        </div>
+        <div class="pt-modal-nav"><button type="button" class="pt-nav" id="periodicPrev">← Предыдущий</button><button type="button" class="pt-nav" id="periodicNext">Следующий →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+    <div class="max-w-[1536px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>ВЕЛИКИЕ УЧЕНЫЕ — Интерактивная энциклопедия науки</div>
+      <div id="statusToast" class="text-blue-600 dark:text-sky-400 font-semibold min-h-[1.25rem]"></div>
+    </div>
+  </footer>
+
+  <!-- Scientist Modal -->
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="surface-card rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button type="button" aria-label="Закрыть окно биографии" data-action="closeScientist" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white flex items-center justify-center font-bold absolute top-5 right-5 transition">✕</button>
+      <div id="modalBody" class="space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Experiment Modal -->
+  <div id="labModal" role="dialog" aria-modal="true" aria-labelledby="labModalExpTitle" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[93vh] rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/95">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-extrabold text-cyan-400">
+            <span id="labModalBadge">Опыт #1</span>
+            <span>•</span>
+            <span id="labModalSubject">Математика</span>
+            <span>•</span>
+            <span id="labModalGrade">5–6 классы</span>
+          </div>
+          <h3 id="labModalExpTitle" class="text-lg sm:text-2xl font-black mt-0.5"></h3>
+        </div>
+        <button type="button" aria-label="Закрыть опыт" data-action="closeExperiment" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-rose-500 text-white flex items-center justify-center font-bold transition shrink-0">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <p id="labModalDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+        <div id="labModalStage" class="lab-stage-box p-4 sm:p-5 flex items-center justify-center min-h-[390px]"></div>
+        <div id="labModalControls" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4"></div>
+        <div class="rounded-2xl bg-indigo-950/35 border border-indigo-400/30 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">🎯 Исследовательская миссия</div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="verifyCurrentMission" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Проверить миссию</button>
+              <button type="button" data-action="recordObservationLog" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">+ Записать замер</button>
+            </div>
+          </div>
+          <p id="labMissionText" class="text-sm font-semibold text-white"></p>
+          <div id="labMissionResult" class="hidden rounded-xl p-3 text-xs sm:text-sm font-bold"></div>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-cyan-300">📋 Журнал наблюдений и замеров</h4>
+            <button type="button" data-action="clearObservationLog" class="text-xs font-bold text-slate-400 hover:text-rose-400 transition">Очистить журнал</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-3">#</th>
+                  <th class="py-2 pr-3">Параметры</th>
+                  <th class="py-2 pr-3">Показания</th>
+                  <th class="py-2">Вывод</th>
+                </tr>
+              </thead>
+              <tbody id="labObservationTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
