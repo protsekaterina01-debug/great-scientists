@@ -15,7 +15,7 @@ const state = {
   favoritesOnly: false, catalogExpanded: false,
   favorites: new Set(),
   tmCategory: 'Все', tmIndex: 0, tmPlaying: false, tmTimer: null,
-  quizIndex: 0, quizScore: 0, quizAnswered: false,
+  activeTest: null, testIndex: 0, testScore: 0, testAnswered: false,
   activeLabStandId: 1, periodicIndex: 0
 };
 
@@ -195,23 +195,127 @@ const DISCOVERIES_100 = [
   { year: 2022, category: 'Астрономия', scientist: 'Команда телескопа «Джеймс Уэбб»', title: 'Глубокие наблюдения ранней Вселенной', desc: 'Регистрация света древних галактик и анализ атмосфер экзопланет.' }
 ];
 
-/* ВИКТОРИНА */
-const QUIZ_QUESTIONS = [
-  { q: 'Какой закон связывает силу тока, напряжение и сопротивление?', options: ['Закон Ома', 'Закон Архимеда', 'Закон Гука', 'Закон Бойля — Мариотта'], correct: 0, explain: 'Закон Ома: I = U / R.' },
-  { q: 'Кто сформулировал периодический закон в 1869 году?', options: ['Лавуазье', 'Менделеев', 'Бойль', 'Бор'], correct: 1, explain: 'Дмитрий Менделеев открыл периодический закон.' },
-  { q: 'Какой процесс преобразует свет и CO₂ в органику с выделением O₂?', options: ['Диффузия', 'Транспирация', 'Фотосинтез', 'Осмос'], correct: 2, explain: 'Фотосинтез протекает в хлоропластах на свету.' },
-  { q: 'Какое значение pH соответствует нейтральной среде?', options: ['1', '7', '12', '14'], correct: 1, explain: 'pH = 7 — нейтральная среда при 25°C.' },
-  { q: 'Какое десятичное число соответствует двоичному 00101010?', options: ['38', '42', '54', '68'], correct: 1, explain: '32 + 8 + 2 = 42.' },
-  { q: 'Какой слой Земли генерирует магнитное поле?', options: ['Кора', 'Литосфера', 'Внешнее ядро', 'Стратосфера'], correct: 2, explain: 'Жидкое металлическое внешнее ядро создаёт геомагнитное поле.' },
-  { q: 'Кто открыл электромагнитную индукцию?', options: ['Фарадей', 'Галилей', 'Ньютон', 'Пастер'], correct: 0, explain: 'Майкл Фарадей в 1831 году.' },
-  { q: 'Какое правило описывает переход энергии между трофическими уровнями?', options: ['Правило 10%', 'Правило рычага', 'Правило левой руки', 'Правило октета'], correct: 0, explain: 'По правилу Линдемана на следующий уровень переходит около 10% энергии.' },
-  { q: 'Какое открытие связано с Архимедом?', options: ['Закон гидростатики и рычага', 'Периодический закон', 'Электромагнитная индукция', 'Теория естественного отбора'], correct: 0, explain: 'Архимед изучал выталкивающую силу жидкости и правила равновесия рычага.' },
-  { q: 'Кто предложил гелиоцентрическую систему мира?', options: ['Галилео Галилей', 'Николай Коперник', 'Исаак Ньютон', 'Алан Тьюринг'], correct: 1, explain: 'Николай Коперник обосновал движение Земли и планет вокруг Солнца.' },
-  { q: 'Какой учёный предложил теорию естественного отбора?', options: ['Чарльз Дарвин', 'Майкл Фарадей', 'Дмитрий Менделеев', 'Вильгельм Рентген'], correct: 0, explain: 'Чарльз Дарвин объяснил эволюцию живой природы естественным отбором.' },
-  { q: 'Какое открытие сделал Вильгельм Рентген?', options: ['Рентгеновские лучи', 'Радиоактивность', 'Спутники Юпитера', 'Двойная спираль ДНК'], correct: 0, explain: 'В 1895 году Рентген обнаружил проникающее излучение, названное его именем.' },
-  { q: 'Какие элементы открыли Мария и Пьер Кюри?', options: ['Полоний и радий', 'Уран и торий', 'Галлий и германий', 'Кислород и водород'], correct: 0, explain: 'Мария и Пьер Кюри открыли полоний и радий и исследовали радиоактивность.' },
-  { q: 'С чьим именем связана формальная модель вычислимости — машина Тьюринга?', options: ['Алан Тьюринг', 'Нильс Бор', 'Роберт Гук', 'Сергей Королёв'], correct: 0, explain: 'Алан Тьюринг предложил формальную модель вычислений, известную как машина Тьюринга.' },
-  { q: 'Какое открытие описывает строение молекулы наследственности?', options: ['Двойная спираль ДНК', 'Квантовая модель атома', 'Закон сохранения массы', 'Электромагнитная индукция'], correct: 0, explain: 'В 1953 году была описана пространственная структура ДНК в виде двойной спирали.' }
+const DIRECTION_TESTS = [
+  {
+    name: 'Физика', icon: '⚛️', intro: 'Проверьте знания о законах природы и выдающихся физиках.',
+    questions: [
+      { prompt: 'Кто получил Нобелевскую премию по физике за объяснение фотоэффекта?', scientist: 'einstein' },
+      { prompt: 'Кто сформулировал три закона движения и закон всемирного тяготения?', scientist: 'newton' },
+      { prompt: 'Кто экспериментально доказал связь переменного магнитного поля с электрическим током?', scientist: 'faraday' },
+      { prompt: 'Кто сформулировал уравнения электромагнитного поля и предсказал электромагнитные волны?', scientist: 'maxwell' },
+      { prompt: 'Кто предложил модель атома с квантованными орбитами электронов?', scientist: 'bohr' },
+      { prompt: 'Кто ввёл понятие кванта действия для объяснения излучения абсолютно чёрного тела?', scientist: 'planck' },
+      { prompt: 'Кто доказал существование положительно заряженного атомного ядра?', scientist: 'rutherford' },
+      { prompt: 'Кто сформулировал принцип неопределённости?', scientist: 'heisenberg' },
+      { prompt: 'Кто вывел фундаментальное уравнение эволюции волновой функции?', scientist: 'schrodinger' },
+      { prompt: 'Кто создал графический аппарат диаграмм для квантовой электродинамики?', scientist: 'feynman' }
+    ]
+  },
+  {
+    name: 'Астрономия', icon: '🔭', intro: 'Проверьте знания о планетах, звёздах и Вселенной.',
+    questions: [
+      { prompt: 'Кто открыл четыре крупнейших спутника Юпитера?', scientist: 'galileo' },
+      { prompt: 'Кто наблюдал фазы Венеры и горы на Луне с помощью усовершенствованной зрительной трубы?', scientist: 'galileo' },
+      { prompt: 'Кто предложил модель, объясняющую движение планет обращением вокруг Солнца?', scientist: 'copernicus' },
+      { prompt: 'Кто предсказал излучение чёрных дыр, известное как излучение Хокинга?', scientist: 'hawking' },
+      { prompt: 'Кто написал книгу «Краткая история времени»?', scientist: 'hawking' },
+      { prompt: 'Кто доказал, что планеты движутся вокруг Солнца по эллипсам?', scientist: 'kepler' },
+      { prompt: 'Кто сформулировал три закона небесной механики на основе наблюдений Тихо Браге?', scientist: 'kepler' },
+      { prompt: 'Кто доказал, что спиральные туманности — это галактики за пределами Млечного Пути?', scientist: 'hubble' },
+      { prompt: 'Кто установил закон расширения Вселенной в 1929 году?', scientist: 'hubble' },
+      { prompt: 'Кто теоретически обосновал предел массы белого карлика около 1,44 массы Солнца?', scientist: 'chandrasekhar' }
+    ]
+  },
+  {
+    name: 'Химия', icon: '🧪', intro: 'Проверьте знания об элементах, веществах и химических теориях.',
+    questions: [
+      { prompt: 'Кто вместе с Пьером Кюри открыл полоний и радий?', scientist: 'curie' },
+      { prompt: 'Кто установил периодический закон химических элементов в 1869 году?', scientist: 'mendeleev' },
+      { prompt: 'Кто экспериментально обосновал закон сохранения массы?', scientist: 'lavoisier' },
+      { prompt: 'Кто в 1867 году запатентовал динамит?', scientist: 'nobel' },
+      { prompt: 'Кто учредил международные Нобелевские премии согласно своему завещанию?', scientist: 'nobel' },
+      { prompt: 'Кто открыл альфа-спираль белков и применил квантовую механику к химии?', scientist: 'pauling' },
+      { prompt: 'Кто дал научное понятие химического элемента?', scientist: 'boyle' },
+      { prompt: 'Кто создал научную атомную теорию в химии и открыл закон парциальных давлений?', scientist: 'dalton' },
+      { prompt: 'Кто ввёл понятие молекулы и открыл названный его именем газовый закон?', scientist: 'avogadro' },
+      { prompt: 'Кто предложил циклическую структурную формулу бензола?', scientist: 'kekule' }
+    ]
+  },
+  {
+    name: 'Биология и медицина', icon: '🧬', intro: 'Проверьте знания об эволюции, наследственности и медицине.',
+    questions: [
+      { prompt: 'Кто обосновал механизм эволюции через естественный отбор?', scientist: 'darwin' },
+      { prompt: 'Кто разработал метод пастеризации и создал вакцины против бешенства и сибирской язвы?', scientist: 'pasteur' },
+      { prompt: 'Кто открыл законы наследования признаков и стал основоположником генетики?', scientist: 'mendel' },
+      { prompt: 'Кто совместно с Фрэнсисом Криком расшифровал структуру ДНК в виде двойной спирали?', scientist: 'watson' },
+      { prompt: 'Кто сформулировал центральную догму молекулярной биологии и был соавтором открытия двойной спирали ДНК?', scientist: 'crick' },
+      { prompt: 'Кто ввёл бинарную латинскую номенклатуру в единую систему классификации?', scientist: 'linnaeus' },
+      { prompt: 'Кто открыл условные рефлексы?', scientist: 'pavlov' },
+      { prompt: 'Кто открыл фагоцитоз и разработал клеточную теорию иммунитета?', scientist: 'mechnikov' },
+      { prompt: 'Кто открыл мобильные генетические элементы — «прыгающие гены»?', scientist: 'mcclintock' },
+      { prompt: 'Кто обосновал хромосомную теорию наследственности на плодовой мушке дрозофиле?', scientist: 'morgan' }
+    ]
+  },
+  {
+    name: 'Математика', icon: '📐', intro: 'Проверьте знания о числах, геометрии и математических идеях.',
+    questions: [
+      { prompt: 'Кто внесла фундаментальный вклад в теорию дифференциальных уравнений и динамику твёрдого тела?', scientist: 'kovalevskaya' },
+      { prompt: 'Кто вычислил точное приближение числа π и разработал методы нахождения площадей и объёмов?', scientist: 'archimedes' },
+      { prompt: 'Кто внёс вклад в анализ, теорию графов и теорию чисел и считается самым плодовитым математиком?', scientist: 'euler' },
+      { prompt: 'Кто создал теорию чисел, нормальное распределение и дифференциальную геометрию?', scientist: 'gauss' },
+      { prompt: 'Кто создал риманову геометрию и сформулировал гипотезу, носящую его имя?', scientist: 'riemann' },
+      { prompt: 'Кто был основоположником алгебраической топологии и теории хаоса?', scientist: 'poincare' },
+      { prompt: 'Кто создал неевклидову геометрию?', scientist: 'lobachevsky' },
+      { prompt: 'Кто создал аналитическую геометрию и прямоугольную систему координат?', scientist: 'descartes' },
+      { prompt: 'Кто независимо от Ньютона создал дифференциальное и интегральное исчисление и разработал двоичную систему счисления?', scientist: 'leibniz' },
+      { prompt: 'Кто изобрёл «Паскалину» и был одним из создателей теории вероятностей?', scientist: 'pascal' }
+    ]
+  },
+  {
+    name: 'Информатика и техника', icon: '💻', intro: 'Проверьте знания о вычислениях, алгоритмах, связи и технике.',
+    questions: [
+      { prompt: 'Кто разработал системы переменного тока и трансформатор, названный его именем?', scientist: 'tesla' },
+      { prompt: 'Кто ввёл абстрактную модель вычислительной машины, названную его именем?', scientist: 'turing' },
+      { prompt: 'Кто написала первый алгоритм для машины Бэббиджа и считается первым программистом?', scientist: 'lovelace' },
+      { prompt: 'Кто создал архитектуру современных компьютеров?', scientist: 'vonneumann' },
+      { prompt: 'Кто создал математическую теорию информации?', scientist: 'shannon' },
+      { prompt: 'Кто создала первый компилятор и участвовала в создании COBOL?', scientist: 'hopper' },
+      { prompt: 'Кто изобрёл Всемирную паутину, протокол HTTP и язык HTML?', scientist: 'bernerslee' },
+      { prompt: 'Кто написал «Искусство программирования» и создал систему TeX?', scientist: 'knuth' },
+      { prompt: 'Кто был главным конструктором первых ракет и корабля «Восток-1»?', scientist: 'korolev' },
+      { prompt: 'Кто вывел формулу реактивного движения и стал основоположником теоретической космонавтики?', scientist: 'tsiolkovsky' }
+    ]
+  },
+  {
+    name: 'Науки о Земле', icon: '🌍', intro: 'Проверьте знания о геологии, климате и нашей планете.',
+    questions: [
+      { prompt: 'Кто создал учение о биосфере и ноосфере?', scientist: 'vernadsky' },
+      { prompt: 'Кто был основоположником физической географии, климатологии и биогеографии?', scientist: 'humboldt' },
+      { prompt: 'Кто создал теорию дрейфа материков, ставшую основой современной тектоники плит?', scientist: 'wegener' },
+      { prompt: 'Кто обосновал принцип актуализма и стал основоположником современной геологии?', scientist: 'lyell' },
+      { prompt: 'Кто написала книгу «Безмолвная весна» и была морским биологом и экологом?', scientist: 'carson' },
+      { prompt: 'Кто исследовал Мировой океан и был соавтором акваланга?', scientist: 'cousteau' },
+      { prompt: 'Кто открыла твёрдое внутреннее ядро Земли?', scientist: 'lehmann' },
+      { prompt: 'Кто был основоположником генетического почвоведения и автором «Русского чернозёма»?', scientist: 'dokuchaev' },
+      { prompt: 'Кто впервые пересёк Гренландию на лыжах?', scientist: 'nansen' },
+      { prompt: 'Кто создал астрономическую теорию ледниковых периодов, известную как циклы Миланковича?', scientist: 'milankovic' }
+    ]
+  },
+  {
+    name: 'Гуманитарные науки', icon: '📚', intro: 'Проверьте знания об экономике, обществе, языке и мышлении.',
+    questions: [
+      { prompt: 'Кто написал «Богатство народов» и стал основоположником современной экономической теории?', scientist: 'smith' },
+      { prompt: 'Кто стал основоположником макроэкономики и кейнсианства?', scientist: 'keynes' },
+      { prompt: 'Кто был учёным-энциклопедистом и основал Московский университет?', scientist: 'lomonosov' },
+      { prompt: 'Кто разработал «понимающую социологию» и исследовал роль протестантской этики?', scientist: 'weber' },
+      { prompt: 'Кто определил предмет социологии как «социальные факты»?', scientist: 'durkheim' },
+      { prompt: 'Кто разработал теорию порождающей грамматики и универсальной грамматики?', scientist: 'chomsky' },
+      { prompt: 'Кто создал теорию перспектив и исследовал когнитивные искажения при принятии решений?', scientist: 'kahneman' },
+      { prompt: 'Кто ввёл понятие «зоны ближайшего развития» в культурно-исторической теории психики?', scientist: 'vygotsky' },
+      { prompt: 'Кто создал теорию когнитивного развития ребёнка с четырьмя стадиями развития?', scientist: 'piaget' },
+      { prompt: 'Кто стал основоположником структурной антропологии?', scientist: 'levistrauss' }
+    ]
+  }
 ];
 
 /* ЛАБОРАТОРИЯ (21 опыт, упрощённая версия) */
@@ -645,71 +749,156 @@ function renderTimeMachine(shouldScroll) {
 
 function selectTmNode(idx) { state.tmIndex = idx; renderTimeMachine(true); }
 
-/* ВИКТОРИНА */
-function renderQuiz() {
-  if (!document.getElementById('quizIndexText')) return;
-  const item = QUIZ_QUESTIONS[state.quizIndex];
-  if (!item) return;
-  document.getElementById('quizIndexText').textContent = String(state.quizIndex + 1);
-  document.getElementById('quizTotalText').textContent = String(QUIZ_QUESTIONS.length);
-  document.getElementById('quizScoreText').textContent = String(state.quizScore);
-  document.getElementById('quizQuestionText').textContent = item.q;
-
-  const fb = document.getElementById('quizFeedback');
-  if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
-  const nextBtn = document.getElementById('quizNextBtn');
-  if (nextBtn) {
-    nextBtn.classList.add('hidden');
-    nextBtn.textContent = state.quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Завершить викторину' : 'Следующий вопрос →';
-  }
-  const box = document.getElementById('quizOptionsBox');
-  if (box) {
-    box.innerHTML = item.options.map((opt, idx) => `
-      <button type="button" data-action="answer" data-value="${idx}"
-        class="quiz-opt-btn p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-blue-500 text-left text-sm font-bold transition">
-        ${escapeHtml(opt)}
-      </button>`).join('');
-  }
-  state.quizAnswered = false;
+/* ТЕСТЫ ПО НАПРАВЛЕНИЯМ */
+function renderDirectionTests() {
+  const grid = document.getElementById('testsGrid');
+  if (!grid) return;
+  grid.innerHTML = DIRECTION_TESTS.map(test => `
+    <article class="surface-card rounded-3xl p-5 flex flex-col items-start gap-4">
+      <div class="text-3xl" aria-hidden="true">${test.icon}</div>
+      <div class="flex-1">
+        <h3 class="font-extrabold text-base">${escapeHtml(test.name)}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(test.intro)}</p>
+        <p class="text-xs font-semibold text-blue-600 dark:text-sky-400 mt-2">10 вопросов</p>
+      </div>
+      <button type="button" data-action="startTest" data-value="${escapeHtml(test.name)}" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition">
+        Пройти тест
+      </button>
+    </article>`).join('');
 }
 
-function answerQuiz(chosen) {
-  if (state.quizAnswered) return;
-  state.quizAnswered = true;
-  const item = QUIZ_QUESTIONS[state.quizIndex];
-  const btns = document.querySelectorAll('.quiz-opt-btn');
-  btns.forEach((btn, idx) => {
-    btn.disabled = true;
-    if (idx === item.correct) btn.classList.add('border-emerald-500', 'bg-emerald-500/15');
-    else if (idx === chosen) btn.classList.add('border-rose-500', 'bg-rose-500/15');
+function getActiveDirectionTest() {
+  return DIRECTION_TESTS.find(test => test.name === state.activeTest) || null;
+}
+
+function openDirectionTest(name) {
+  const test = DIRECTION_TESTS.find(item => item.name === name);
+  const modal = document.getElementById('testModal');
+  if (!test || !modal) return;
+  state.activeTest = name;
+  state.testIndex = 0;
+  state.testScore = 0;
+  state.testAnswered = false;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.getElementById('testModalTitle').textContent = `${test.name} — тест`;
+  renderDirectionTestQuestion();
+}
+
+function renderDirectionTestQuestion() {
+  const test = getActiveDirectionTest();
+  const progress = document.getElementById('testProgress');
+  const body = document.getElementById('testModalBody');
+  if (!test || !body) return;
+  const question = test.questions[state.testIndex];
+  if (!question) {
+    renderDirectionTestResult();
+    return;
+  }
+
+  const correctScientist = SCIENTISTS_DATA.find(scientist => scientist.id === question.scientist);
+  const categoryScientists = SCIENTISTS_DATA.filter(scientist => scientist.category === test.name);
+  const distractors = categoryScientists.filter(scientist => scientist.id !== question.scientist);
+  const selectedDistractors = [0, 1, 2].map(offset =>
+    distractors[(state.testIndex * 3 + offset) % distractors.length]
+  );
+  const correctIndex = state.testIndex % 4;
+  const options = [...selectedDistractors];
+  options.splice(correctIndex, 0, correctScientist);
+
+  if (progress) progress.textContent = `Вопрос ${state.testIndex + 1} из ${test.questions.length}`;
+  body.innerHTML = `
+    <p class="text-base sm:text-lg font-bold leading-relaxed">${escapeHtml(question.prompt)}</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      ${options.map((scientist, index) => `
+        <button type="button" data-action="answerTest" data-value="${index}" class="test-answer p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-blue-500 text-left text-sm font-bold transition">
+          ${escapeHtml(scientist.name)}
+        </button>`).join('')}
+    </div>
+    <div id="testFeedback" class="hidden rounded-2xl p-4 text-sm font-medium"></div>
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <button type="button" data-action="closeTest" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">К списку тестов</button>
+      <button id="testNextButton" type="button" data-action="nextTest" class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition">Следующий вопрос →</button>
+    </div>`;
+  state.testAnswered = false;
+}
+
+function answerDirectionTest(chosen) {
+  if (state.testAnswered) return;
+  const test = getActiveDirectionTest();
+  const question = test?.questions[state.testIndex];
+  const correctScientist = question && SCIENTISTS_DATA.find(scientist => scientist.id === question.scientist);
+  const answerButtons = document.querySelectorAll('.test-answer');
+  const correctButton = Array.from(answerButtons).find(button => button.textContent.trim() === correctScientist?.name);
+  if (!test || !question || !correctScientist || !correctButton) return;
+
+  state.testAnswered = true;
+  const chosenButton = answerButtons[chosen];
+  answerButtons.forEach(button => {
+    button.disabled = true;
+    if (button === correctButton) button.classList.add('border-emerald-500', 'bg-emerald-500/15');
+    else if (button === chosenButton) button.classList.add('border-rose-500', 'bg-rose-500/15');
   });
-  const fb = document.getElementById('quizFeedback');
-  if (fb) {
-    fb.classList.remove('hidden');
-    fb.textContent = (chosen === item.correct ? '✅ Верно! ' : '❌ Неверно. ') + item.explain;
+
+  const isCorrect = chosenButton === correctButton;
+  if (isCorrect) state.testScore += 1;
+  const feedback = document.getElementById('testFeedback');
+  if (feedback) {
+    feedback.className = `rounded-2xl p-4 text-sm font-medium ${isCorrect ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}`;
+    feedback.textContent = `${isCorrect ? '✅ Верно!' : '❌ Неверно.'} ${correctScientist.short}`;
   }
-  if (chosen === item.correct) {
-    state.quizScore += 1;
-    const sc = document.getElementById('quizScoreText');
-    if (sc) sc.textContent = String(state.quizScore);
+  const nextButton = document.getElementById('testNextButton');
+  if (nextButton) {
+    nextButton.classList.remove('hidden');
+    nextButton.textContent = state.testIndex === test.questions.length - 1 ? 'Показать результат' : 'Следующий вопрос →';
   }
-  const nextBtn = document.getElementById('quizNextBtn');
-  if (nextBtn) nextBtn.classList.remove('hidden');
 }
 
-function nextQuizQuestion() {
-  if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
-    state.quizIndex += 1;
-    renderQuiz();
+function nextDirectionTestQuestion() {
+  const test = getActiveDirectionTest();
+  if (!test || !state.testAnswered) return;
+  if (state.testIndex < test.questions.length - 1) {
+    state.testIndex += 1;
+    renderDirectionTestQuestion();
   } else {
-    alert(`Викторина завершена! Ваш счёт: ${state.quizScore} из ${QUIZ_QUESTIONS.length}`);
-    restartQuiz();
+    renderDirectionTestResult();
   }
 }
 
-function restartQuiz() {
-  state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false;
-  renderQuiz();
+function renderDirectionTestResult() {
+  const test = getActiveDirectionTest();
+  const progress = document.getElementById('testProgress');
+  const body = document.getElementById('testModalBody');
+  if (!test || !body) return;
+  if (progress) progress.textContent = 'Тест завершён';
+  body.innerHTML = `
+    <div class="text-center py-4">
+      <div class="text-4xl mb-3" aria-hidden="true">🎓</div>
+      <h4 class="text-xl sm:text-2xl font-black">Ваш результат: ${state.testScore} из ${test.questions.length}</h4>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Хотите пройти этот тест ещё раз или выбрать другое направление?</p>
+    </div>
+    <div class="flex flex-col sm:flex-row justify-center gap-3">
+      <button type="button" data-action="retryTest" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition">Пройти ещё раз</button>
+      <button type="button" data-action="closeTest" class="px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">К списку тестов</button>
+    </div>`;
+}
+
+function retryDirectionTest() {
+  const test = getActiveDirectionTest();
+  if (!test) return;
+  state.testIndex = 0;
+  state.testScore = 0;
+  state.testAnswered = false;
+  renderDirectionTestQuestion();
+}
+
+function closeDirectionTest() {
+  const modal = document.getElementById('testModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  state.activeTest = null;
 }
 
 /* ЛАБОРАТОРИЯ */
@@ -1078,9 +1267,11 @@ function initClickDelegation() {
       case 'discoveryStep': stepDiscovery(Number(value)); break;
       case 'autoplay': toggleAutoDrive(); break;
       case 'epoch': jumpToEpoch(value); break;
-      case 'answer': answerQuiz(Number(value)); break;
-      case 'nextQuizQuestion': nextQuizQuestion(); break;
-      case 'restartQuiz': restartQuiz(); break;
+      case 'startTest': openDirectionTest(value); break;
+      case 'answerTest': answerDirectionTest(Number(value)); break;
+      case 'nextTest': nextDirectionTestQuestion(); break;
+      case 'retryTest': retryDirectionTest(); break;
+      case 'closeTest': closeDirectionTest(); break;
       case 'experiment': openExperimentModal(value); break;
       case 'closeExperiment': closeExperimentModal(); break;
       case 'verifyCurrentMission': verifyCurrentMission(); break;
@@ -1095,6 +1286,7 @@ function initClickDelegation() {
     if (e.target.id === 'modal') closeScientistModal();
     if (e.target.id === 'labModal') closeExperimentModal();
     if (e.target.id === 'periodicModal') closePeriodicModal();
+    if (e.target.id === 'testModal') closeDirectionTest();
   });
 
   /* Слайдеры внутри модалки лаборатории — делегирование */
@@ -1114,6 +1306,7 @@ function initClickDelegation() {
       closeScientistModal();
       closeExperimentModal();
       closePeriodicModal();
+      closeDirectionTest();
     }
   });
 }
@@ -1124,8 +1317,8 @@ function initApp() {
   handleUrlParams();
   renderCatalog();
   renderDirections();
+  renderDirectionTests();
   initTimeMachine();
-  renderQuiz();
   initFormListeners();
   initClickDelegation();
   initHeroCanvas();

@@ -77,7 +77,7 @@
   // и если сетка окажется пустой в момент observe(), она останется невидимой.
   const blockSelectors = [
     '.tm-shell',
-    '#quiz .surface-card',
+    '#tests',
     '#about .surface-card',
     '#scientistOfDay .sotd-card',
     '#labView > .surface-card',

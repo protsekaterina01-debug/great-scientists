@@ -111,8 +111,8 @@
         <a href="#discoveries" data-action="section" data-value="discoveries" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
           Открытия
         </a>
-        <a href="#quiz" data-action="section" data-value="quiz" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
-          Викторина
+        <a href="#tests" data-action="section" data-value="tests" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
+          Тесты
         </a>
         <a href="#about" data-action="section" data-value="about" class="px-3 py-2 rounded-xl hover:bg-blue-500/10 hover:text-blue-500 transition">
           О проекте
@@ -156,7 +156,7 @@
       <a href="./scientists.html" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Учёные</a>
       <a href="#directions" data-action="section" data-value="directions" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Направления</a>
       <a href="#discoveries" data-action="section" data-value="discoveries" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Открытия</a>
-      <a href="#quiz" data-action="section" data-value="quiz" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Викторина</a>
+      <a href="#tests" data-action="section" data-value="tests" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Тесты</a>
       <a href="#about" data-action="section" data-value="about" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">О проекте</a>
       <button type="button" data-action="periodic" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/10 whitespace-nowrap">Таблица</button>
     </div>
@@ -182,7 +182,7 @@
           </h1>
 
           <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-            Биографии исследователей, хронология великих открытий на Машине времени, проверка знаний в викторине и наглядная научная лаборатория с 21 интерактивным стендом.
+            Биографии исследователей, хронология великих открытий на Машине времени, тесты по направлениям науки и наглядная научная лаборатория с 21 интерактивным стендом.
           </p>
 
           <!-- Quick Hero Search -->
@@ -509,7 +509,7 @@
 
             <div class="w-full flex items-center gap-3">
               <span id="tmRangeMin" class="text-xs font-mono text-slate-400 shrink-0">-530</span>
-              <input id="tmSlider" type="range" min="0" max="99" value="0" aria-label="Шкала 100 великих открытий" class="tm-slider w-full" />
+              <input id="tmSlider" type="range" min="0" max="99" value="0" aria-label="Шкала 30 великих открытий" class="tm-slider w-full" />
               <span id="tmRangeMax" class="text-xs font-mono text-slate-400 shrink-0">2024</span>
             </div>
           </div>
@@ -541,33 +541,13 @@
       </div>
     </section>
 
-    <!-- Quiz Section (#quiz) -->
-    <section id="quiz" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-      <div class="surface-card rounded-3xl p-6 sm:p-10">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Проверка эрудиции</span>
-            <h2 class="text-2xl sm:text-3xl font-black mt-1">Научная викторина</h2>
-          </div>
-          <div class="px-4 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">
-            Вопрос <span id="quizIndexText">1</span> из <span id="quizTotalText">15</span> • Счёт: <span id="quizScoreText">0</span>
-          </div>
-        </div>
-
-        <div id="quizQuestionBox" class="space-y-5">
-          <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold leading-snug"></h3>
-          <div id="quizOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm font-medium"></div>
-          <div class="flex items-center justify-between pt-2">
-            <button type="button" data-action="restartQuiz" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-              Начать заново
-            </button>
-            <button id="quizNextBtn" type="button" data-action="nextQuizQuestion" class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition">
-              Следующий вопрос →
-            </button>
-          </div>
-        </div>
+    <section id="tests" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Проверьте знания</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1">Тесты по научным направлениям</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">В каждом тесте 10 вопросов о вкладе учёных, описанных в энциклопедии.</p>
       </div>
+      <div id="testsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
     <!-- About Section (#about) -->
     <style>
@@ -664,7 +644,7 @@
         <h2 class="text-2xl sm:text-3xl font-black mt-1">Энциклопедия «ВЕЛИКИЕ УЧЕНЫЕ»</h2>
 
         <p class="about-lead">
-          «ВЕЛИКИЕ УЧЕНЫЕ» — это интерактивная научная энциклопедия, созданная, чтобы сделать историю науки живой и увлекательной. Здесь собраны биографии 130 исследователей от античности до наших дней, хронология 30 великих открытий, проверочная викторина и визуальная лаборатория — всё в одном месте и в удобном формате.
+          «ВЕЛИКИЕ УЧЕНЫЕ» — это интерактивная научная энциклопедия, созданная, чтобы сделать историю науки живой и увлекательной. Здесь собраны биографии 130 исследователей от античности до наших дней, хронология 30 великих открытий, тематические тесты и визуальная лаборатория — всё в одном месте и в удобном формате.
         </p>
 
         <div class="about-grid">
@@ -697,9 +677,9 @@
           </div>
 
           <div class="about-feature">
-            <div class="about-feature-title"><span>🎯</span> Научная викторина</div>
+            <div class="about-feature-title"><span>🎯</span> Тесты по научным направлениям</div>
             <div class="about-feature-text">
-              Вопросы по физике, химии, биологии, астрономии и информатике с мгновенной проверкой и пояснениями. Отличный способ проверить свою эрудицию.
+              Восемь тематических тестов по биографиям учёных из энциклопедии: по 10 вопросов с проверкой ответов и итоговым результатом.
             </div>
           </div>
 
@@ -826,6 +806,18 @@
       <div id="statusToast" class="text-blue-600 dark:text-sky-400 font-semibold min-h-[1.25rem]"></div>
     </div>
   </footer>
+
+  <!-- Direction Test Modal -->
+  <div id="testModal" role="dialog" aria-modal="true" aria-labelledby="testModalTitle" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="surface-card rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button type="button" aria-label="Закрыть тест" data-action="closeTest" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white flex items-center justify-center font-bold absolute top-5 right-5 transition">✕</button>
+      <div class="pr-12 border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
+        <span id="testProgress" class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400"></span>
+        <h3 id="testModalTitle" class="text-2xl sm:text-3xl font-black mt-1"></h3>
+      </div>
+      <div id="testModalBody" class="space-y-5"></div>
+    </div>
+  </div>
 
   <!-- Scientist Modal -->
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
