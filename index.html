@@ -82,6 +82,7 @@
 </style>
 <script src="./details.js" defer></script>
 <script src="./script.js" defer></script>
+<script src="./periodic-physical-data.js" defer></script>
 <script src="./periodic.js" defer></script>
 <script src="./lab.js" defer></script>
 <script src="./animations.js" defer></script>
@@ -793,6 +794,19 @@
           <div class="pt-story-name" id="periodicDiscoverer"></div>
           <div class="pt-meta"><span id="periodicYear"></span><span id="periodicCountry"></span></div>
           <p class="pt-story" id="periodicStory"></p>
+        </div>
+        <div class="pt-story-card">
+          <div class="pt-story-label">Физические свойства при комнатной температуре</div>
+          <p class="text-xs text-slate-400 mb-3">Состояние указано при 20 °C; температуры фазовых переходов — при нормальном давлении.</p>
+          <div class="pt-physical-grid">
+            <div class="pt-physical-item"><span>Состояние</span><strong id="periodicPhase"></strong></div>
+            <div class="pt-physical-item"><span>Плотность</span><strong id="periodicDensity"></strong></div>
+            <div class="pt-physical-item"><span>Плавление / сублимация</span><strong id="periodicMeltingPoint"></strong></div>
+            <div class="pt-physical-item"><span>Кипение</span><strong id="periodicBoilingPoint"></strong></div>
+          </div>
+          <p id="periodicPhysicalTraits" class="pt-story mt-3"></p>
+          <p id="periodicPropertyCaveat" class="hidden text-xs text-amber-300 mt-3"></p>
+          <a id="periodicPhysicalSource" class="pt-physical-source" href="#" target="_blank" rel="noopener noreferrer">Источник данных</a>
         </div>
         <div class="pt-modal-nav"><button type="button" class="pt-nav" id="periodicPrev">← Предыдущий</button><button type="button" class="pt-nav" id="periodicNext">Следующий →</button></div>
       </div>

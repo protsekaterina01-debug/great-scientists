@@ -16,6 +16,36 @@ const PERIODIC_CATS = {
   unknown:   { label: 'Неизвестные свойства', cls: 'pt-cat-unknown',    color: '#cbd5e1' }
 };
 
+const PERIODIC_PROPERTY_TRAITS = {
+  nonmetal: 'Неметаллы обычно хуже проводят электрический ток, чем металлы; свойства могут зависеть от формы вещества.',
+  noble: 'При обычных условиях это газ с очень низкой химической активностью.',
+  alkali: 'Мягкий металл, хорошо проводит тепло и электричество; химически очень активен.',
+  alkaline: 'Металл, проводит тепло и электричество; обычно менее активен, чем щелочные металлы.',
+  metalloid: 'Твёрдый, обычно хрупкий полуметалл; многие полуметаллы обладают свойствами полупроводника.',
+  halogen: 'Активный неметалл и плохой проводник; в этой группе при комнатной температуре встречаются газы, жидкость и твёрдые вещества.',
+  post: 'Металл, проводящий электричество; твёрдость и пластичность различаются у разных элементов.',
+  transition: 'Металл, обычно хорошо проводящий тепло и электричество; твёрдость и пластичность зависят от элемента.',
+  lanthanide: 'Металл, обычно проводящий тепло и электричество; химическая активность различается.',
+  actinide: 'Радиоактивный металл; свойства отдельных элементов известны в разной степени.',
+  unknown: 'Свойства изучены ограниченно; для некоторых характеристик доступны только оценки.'
+};
+
+const PERIODIC_SPECIAL_TRAITS = {
+  2: 'Одноатомный газ с исключительно низкой температурой кипения; при нормальном давлении гелий не затвердевает даже при охлаждении до очень низких температур.',
+  3: 'Мягкий, лёгкий и пластичный металл; хорошо проводит тепло и электричество, химически очень активен.',
+  6: 'Свойства зависят от аллотропной формы: графит проводит электрический ток, а алмаз — нет.',
+  29: 'Пластичный металл с очень высокой тепло- и электропроводностью.',
+  47: 'Пластичный металл; обладает самой высокой электрической проводимостью среди металлов.',
+  79: 'Очень пластичный и ковкий металл, хорошо проводит тепло и электричество.',
+  85: 'Радиоактивный галоген; из-за редкости и радиоактивности его макроскопические свойства изучены ограниченно.',
+  87: 'Радиоактивный щелочной металл; из-за крайней редкости его свойства изучены ограниченно.',
+  118: 'Отнесён к благородным газам, но его реальные свойства экспериментально почти не изучены; некоторые модели предсказывают твёрдое состояние.'
+};
+
+function formatPeriodicValue(value, digits = 3) {
+  return Number(value).toLocaleString('ru-RU', { maximumFractionDigits: digits });
+}
+
 // ⬇⬇⬇ ВСТАВЬТЕ СЮДА МАССИВ (скопируйте из index1.html, переименуйте ELEMENTS → PERIODIC_ELEMENTS) ⬇⬇⬇
 const PERIODIC_ELEMENTS = [
   [1,'H','Водород','Hydrogenium','1.008','nonmetal',1,1,'1766','18','Генри Кавендиш','Великобритания','Выделил «горючий воздух» при действии кислот на металлы. Позднее Антуан Лавуазье доказал, что при сгорании газа образуется вода, и дал ему название Hydrogenium («рождающий воду»).'],
@@ -306,6 +336,44 @@ function openPeriodicModal(idx) {
   setText('periodicYear', 'Год открытия: ' + year);
   setText('periodicCountry', 'Страна / лаборатория: ' + country);
   setText('periodicStory', story);
+
+  const physical = PERIODIC_PHYSICAL_DATA[z];
+  const phaseLabels = { Gas: 'Газ', Liquid: 'Жидкость', Solid: 'Твёрдое вещество' };
+  const densityUnitLabels = { 'g/cm3': 'г/см³', 'g/L': 'г/л' };
+  const formatTemperature = kelvin => `${formatPeriodicValue(kelvin - 273.15, 1)} °C`;
+  setText('periodicPhase', phaseLabels[physical?.phase] || 'Нет данных');
+  setText(
+    'periodicDensity',
+    physical?.density == null
+      ? 'Нет надёжных данных'
+      : `${formatPeriodicValue(physical.density, 5)} ${densityUnitLabels[physical.densityUnit] || physical.densityUnit}`
+  );
+  setText(
+    'periodicMeltingPoint',
+    z === 2
+      ? 'Не затвердевает при нормальном давлении'
+      : z === 6 && physical?.sublimationK != null
+        ? `Сублимирует при ${formatTemperature(physical.sublimationK)}`
+        : physical?.meltingK == null ? 'Нет надёжных данных' : formatTemperature(physical.meltingK)
+  );
+  setText(
+    'periodicBoilingPoint',
+    physical?.boilingK == null ? 'Нет надёжных данных' : formatTemperature(physical.boilingK)
+  );
+  setText('periodicPhysicalTraits', PERIODIC_SPECIAL_TRAITS[z] || PERIODIC_PROPERTY_TRAITS[cat] || PERIODIC_PROPERTY_TRAITS.unknown);
+
+  const caveat = document.getElementById('periodicPropertyCaveat');
+  if (caveat) {
+    caveat.textContent = physical?.estimated
+      ? 'У сверхтяжёлых синтетических элементов часть физических значений расчётная.'
+      : '';
+    caveat.classList.toggle('hidden', !physical?.estimated);
+  }
+  const sourceLink = document.getElementById('periodicPhysicalSource');
+  if (sourceLink) {
+    sourceLink.href = physical?.source || 'https://github.com/Bowserinator/Periodic-Table-JSON';
+    sourceLink.textContent = physical?.source ? 'Источник: Wikipedia (англ.) ↗' : 'Справочник физических данных ↗';
+  }
 
   const prevBtn = document.getElementById('periodicPrev');
   const nextBtn = document.getElementById('periodicNext');
